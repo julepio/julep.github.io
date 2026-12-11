@@ -1,6 +1,6 @@
 # julep.io
 
-The website of Julep Technology LLC, served at <https://www.julep.io/> by GitHub Pages from the `gh-pages` branch. It is one static page: the logo, the company name and city, a link to <https://www.ashtonkinslow.com> and a contact address. There is no build step, no JavaScript, and nothing loaded from another site.
+The website of Julep Technology LLC, served at <https://www.julep.io/> by GitHub Pages from the `gh-pages` branch. It is one static page: the logo, the company name and city, a link to <https://www.ashtonkinslow.com> and a contact address. There is no build step. The only script is visitor analytics: self-hosted Matomo, loaded from `t.m.julep.io`.
 
 ## Configuration
 
@@ -10,6 +10,9 @@ The website of Julep Technology LLC, served at <https://www.julep.io/> by GitHub
 | Publishing source | Repository settings, Pages | `gh-pages`, root | Every push to `gh-pages` deploys |
 | Jekyll | `.nojekyll` | off | Pages serves the files exactly as they are |
 | HTTPS | Repository settings, Pages | enforced | |
+| Matomo tracker | `js/site.js` (`u`) | `https://t.m.julep.io/` | The self-hosted Matomo tracker the analytics script loads from (`js/c.js`) and reports to (`c`); both pages' Content-Security-Policy names the same host |
+| Matomo site ID | `js/site.js` (`setSiteId`) | `2` | This site's ID in Matomo, declared with its URLs in home-ops' Matomo settings |
+| Matomo domain | `js/site.js` (`setDomains`, `setCookieDomain`) | `*.julep.io` | Links between its hosts count as internal; the visitor cookie is set for the domain and its subdomains |
 
 ## Design
 
@@ -35,6 +38,7 @@ Every text colour, in both themes, has at least 4.5:1 contrast against its backg
 |---|---|
 | `index.html` | The page, with its styles inline and the logo as inline SVG |
 | `404.html` | The not-found page GitHub Pages serves for any other path |
+| `js/site.js` | Matomo tracking, loaded by both pages; the 404 page passes `data-page="404"` |
 | `logo.svg` | The logo on its own, for documents and email signatures |
 | `favicon.svg` | The browser-tab icon: the leaf on a mint tile |
 | `favicon.ico` | The same icon at 16, 32 and 48 px for browsers that ask for `/favicon.ico` |
@@ -55,10 +59,13 @@ Preview locally with `python3 -m http.server 8000` from the repository root and 
 - **Deploys.** Pushing to `gh-pages` publishes within a minute or two. Check with `curl -sI https://www.julep.io/`: `last-modified` changes to the deploy time.
 - **Checks.** Lighthouse (`npx lighthouse https://www.julep.io/`, and again with `--preset=desktop`) scores 100 in every category. GitHub Pages sets a 10-minute cache lifetime that can't be changed, which Lighthouse notes without lowering the score.
 - **The site shows GitHub's 404 page.** The Pages source or the custom domain changed. Check repository settings → Pages: source `gh-pages`, custom domain `www.julep.io`, HTTPS enforced.
+- **Matomo records no visits.** In devtools on the live site, Network tab, look for `js/c.js` and `c` from `t.m.julep.io`. `c.js` failing: the tracker host is down or does not resolve (open it in a browser). A CSP error in the console: the host in `js/site.js` and in both pages' policy differ. `c` answering 400: the site ID names no site. `c` answering 204 proves only that the hit arrived, since Matomo answers 204 to hits it drops too: check that the page's origin is one of site 2's URLs in home-ops' Matomo settings. A visitor's blocker refusing either request is expected; the page is unaffected.
 - **Certificate errors.** GitHub issues the certificate for the custom domain; the DNS records for `julep.io` and `www.julep.io` must still point at GitHub Pages.
 
 ## Security and privacy
 
-The page publishes a name, a city and an email address, and nothing else: no phone number, analytics, cookies or third-party requests.
+The page publishes a name, a city and an email address, and no phone number.
 
-A Content-Security-Policy `<meta>` in both pages blocks every script and limits fonts, images and fetches to this site (`default-src 'none'`; styles are inline, so `style-src 'unsafe-inline'`). GitHub Pages can't set response headers, so the policy can't include `frame-ancestors`. Keep `connect-src 'self'`: Lighthouse reads `robots.txt` and `llms.txt` from inside the page and fails those audits without it.
+Both pages load self-hosted Matomo from `t.m.julep.io` (`js/site.js`): an async script and a beacon to the same host. It sets first-party cookies on `julep.io` and its subdomains (`_pk_id` for 13 months, `_pk_ses` for 30 minutes, `_pk_ref` for 6 months), keeps visitors' full IP addresses, and does not honour Do Not Track; it records page views, time on page, outlinks, downloads, uncaught JavaScript errors, page-load timings, and the browser's screen resolution and client hints (brand and full version, platform and its version, device model). There is no consent banner and no opt-out control. Nothing else is loaded from another site.
+
+A Content-Security-Policy `<meta>` in both pages allows scripts only from this site and the tracker host, sends beacons and image requests only to them, and limits fonts to this site (`default-src 'none'`; styles are inline, so `style-src 'unsafe-inline'`). Inline scripts stay blocked, which is why the tracking code is a file rather than inline. GitHub Pages can't set response headers, so the policy can't include `frame-ancestors`. Keep `connect-src 'self'`: Lighthouse reads `robots.txt` and `llms.txt` from inside the page and fails those audits without it.
