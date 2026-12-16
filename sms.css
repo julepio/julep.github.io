@@ -1,0 +1,17 @@
+@font-face{font-family:"Nunito";src:url("/fonts/nunito-latin-wght.woff2") format("woff2");font-weight:400 700;font-display:swap}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+:root{color-scheme:light dark;--bg:#f4f9f6;--fg:#10261d;--muted:#55695f;--accent:#137a4c;--rule:#d6e6dc;--word:#10261d}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a15;--fg:#e6efe9;--muted:#9fb3a8;--accent:#5fd39a;--rule:#24382f;--word:#e6efe9}}
+html{background:var(--bg);color:var(--fg);font-family:"Nunito",system-ui,sans-serif;font-size:clamp(1rem,0.9rem + 0.35vw,1.125rem);line-height:1.55;-webkit-text-size-adjust:100%}
+body{max-width:41rem;margin:auto;padding:clamp(1.25rem,5vw,3rem);overflow-wrap:anywhere}
+header,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;font-size:.9rem}
+header{padding-bottom:1.25rem;border-bottom:1px solid var(--rule)}
+header a:first-child{color:var(--fg);text-decoration:none;font-weight:700;display:flex;gap:.5rem;align-items:center}
+main{padding:2rem 0 2.5rem}
+h1{font-size:clamp(1.9rem,1.5rem + 2vw,2.5rem);line-height:1.15;letter-spacing:-.025em}
+h2{font-size:1.2rem;margin-top:1.6rem}
+p{margin-top:.55rem}
+footer{padding-top:1.25rem;border-top:1px solid var(--rule);color:var(--muted)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:0.2em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
